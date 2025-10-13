@@ -1,0 +1,45 @@
+
+services:
+  # -------------------- MongoDB --------------------
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    networks:
+      - mern-network
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  # -------------------- Backend Express --------------------
+  server:
+    build: ./server
+    container_name: server
+    networks:
+      - mern-network
+    ports:
+      - "9000:9000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/mern-db
+
+  # -------------------- Frontend React --------------------
+  client:
+    build: ./client
+    container_name: client
+    networks:
+      - mern-network
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+
+# -------------------- Réseau --------------------
+networks:
+  mern-network:
+    driver: bridge
+
+# -------------------- Volumes --------------------
+volumes:
+  mongo-data:
